@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriShield Pioneer OS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --emerald: rgba(5, 30, 15, 0.95);
+      --neon: #39FF14;
+      --neon-dim: rgba(57, 255, 20, 0.15);
+      --danger: #ff3131;
+      --sky: #0dcaf0;
+      --gold: #ffc107;
+      --glass: rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.12);
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%; overflow: hidden;
+      background: #000; color: #fff;
+      font-family: var(--font-display);
+    }
+
+    /* ── BACKGROUND ── */
+    .bg-layer {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        linear-gradient(rgba(0,0,0,0.82), rgba(0,0,0,0.82)),
+        url('https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=1920&q=80')
+        center/cover no-repeat;
+    }
+
+    /* ── RGB TOP STRIP ── */
+    .rgb-strip {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9999;
+      background: linear-gradient(90deg, #0aFFd6, #00FF59, #0f0, #0ff, #00f, #054b33, #042813);
+      background-size: 200% auto;
+      animation: rgb-slide 4s linear infinite;
+    }
+    @keyframes rgb-slide { to { background-position: 200% center; } }
+
+    /* ── NAVBAR ── */
+    .top-nav {
+      position: fixed; top: 3px; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 40px;
+      background: rgba(0,0,0,0.6);
+      border-bottom: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+    }
+    .logo {
+      font-family: var(--font-display); font-size: 1.6rem; font-weight: 800;
+      letter-spacing: 4px; color: var(--neon);
+      text-shadow: 0 0 18px var(--neon);
+      animation: breathe 4s ease-in-out infinite alternate;
+    }
+    .logo span { color: #fff; }
+    @keyframes breathe { from { opacity: 0.8; } to { opacity: 1; text-shadow: 0 0 30px var(--neon); } }
+
+    .nav-meta { text-align: right; }
+    .nav-meta .session-id {
+      font-family: var(--font-mono); font-size: 0.7rem; color: var(--sky);
+      letter-spacing: 1px;
+    }
+    .nav-meta .sync-badge {
+      display: inline-block; margin-top: 4px;
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: var(--neon); border: 1px solid var(--neon);
+      padding: 2px 8px; border-radius: 4px; letter-spacing: 1px;
+    }
+
+    /* ── ONBOARDING OVERLAY ── */
+    #onboarding {
+      position: fixed; inset: 0; z-index: 20000;
+      background: #000;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 1.2s cubic-bezier(0.8, 0, 0.2, 1);
+    }
+    .onboarding-card {
+      width: 460px; max-width: 95vw;
+      background: var(--emerald);
+      padding: 44px 40px;
+      border-radius: 32px;
+      border: 1px solid var(--neon);
+      box-shadow: 0 0 80px rgba(57,255,20,0.18);
+    }
+    .onboarding-card .brand-title {
+      font-size: 2rem; font-weight: 800; letter-spacing: 5px;
+      text-align: center; margin-bottom: 32px;
+      color: var(--neon); text-shadow: 0 0 16px var(--neon);
+    }
+    .onboarding-card .brand-title span { color: #fff; }
+
+    .field-group { margin-bottom: 20px; }
+    .field-label {
+      display: block; margin-bottom: 6px;
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: var(--neon); letter-spacing: 2px; font-weight: 700;
+    }
+    .field-input {
+      width: 100%; background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(57,255,20,0.4); border-radius: 10px;
+      padding: 12px 16px; color: #fff; font-family: var(--font-display);
+      font-size: 0.95rem; outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .field-input:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 16px rgba(57,255,20,0.2);
+    }
+    .field-input::placeholder { color: rgba(255,255,255,0.3); }
+
+    .btn-launch {
+      width: 100%; margin-top: 8px;
+      padding: 14px; border-radius: 12px;
+      background: transparent; border: 1.5px solid var(--neon);
+      color: var(--neon); font-family: var(--font-mono); font-size: 0.85rem;
+      font-weight: 700; letter-spacing: 3px; cursor: pointer;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .btn-launch:hover {
+      background: var(--neon-dim);
+      box-shadow: 0 0 24px rgba(57,255,20,0.3);
+    }
+
+    /* ── SPATIAL HUB ── */
+    .spatial-hub {
+      position: relative; z-index: 1;
+      display: flex; gap: 16px;
+      height: 100vh; padding: 90px 24px 54px;
+    }
+    .monolith {
+      flex: 1; position: relative; overflow: hidden;
+      border-radius: 28px;
+      background: var(--emerald);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      padding: 36px 32px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      cursor: pointer;
+      transition: flex 0.7s cubic-bezier(0.19,1,0.22,1),
+                  border-color 0.4s, box-shadow 0.4s;
+    }
+    .monolith:hover {
+      flex: 2.5;
+      border-color: var(--neon);
+      box-shadow: 0 0 60px rgba(57,255,20,0.25);
+    }
+    .monolith .m-icon {
+      position: absolute; top: 36px; left: 32px;
+      font-size: 4rem; opacity: 0.15;
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .monolith:hover .m-icon { opacity: 1; transform: scale(1.1); }
+    .monolith .m-title {
+      font-size: 2.8rem; font-weight: 800; letter-spacing: 2px; margin: 0 0 8px;
+    }
+    .monolith .m-sub {
+      font-size: 0.82rem; color: rgba(255,255,255,0.5); line-height: 1.5;
+    }
+
+    /* ── FULL VIEWS ── */
+    .full-view {
+      position: fixed; inset: 0; z-index: 15000;
+      display: none; overflow-y: auto;
+      padding: 100px 48px 60px;
+      background: rgba(0,0,0,0.96);
+      backdrop-filter: blur(40px);
+    }
+    .close-btn {
+      position: fixed; top: 28px; right: 36px; z-index: 16000;
+      font-size: 2rem; color: var(--neon); cursor: pointer;
+      width: 48px; height: 48px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--neon);
+      transition: background 0.3s;
+    }
+    .close-btn:hover { background: var(--neon-dim); }
+
+    /* ── GLASS WIDGET ── */
+    .glass-widget {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px; padding: 28px;
+    }
+    .widget-title {
+      font-family: var(--font-mono); font-size: 0.72rem;
+      letter-spacing: 2px; margin-bottom: 20px;
+    }
+
+    /* ── HEALTH RING ── */
+    .health-ring {
+      width: 120px; height: 120px; border-radius: 50%;
+      border: 7px solid var(--neon);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      box-shadow: 0 0 28px var(--neon), inset 0 0 18px rgba(57,255,20,0.1);
+      margin: 0 auto 12px;
+    }
+    .health-ring .score { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+    .health-ring .score-max { font-family: var(--font-mono); font-size: 0.65rem; color: rgba(255,255,255,0.5); }
+    .health-label {
+      text-align: center;
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: var(--neon); letter-spacing: 2px;
+    }
+
+    /* ── AI ADVISOR CARD ── */
+    .advisor-card {
+      display: flex; align-items: flex-start; gap: 20px;
+      background: var(--neon-dim);
+      border-left: 4px solid var(--neon);
+      border-radius: 16px; padding: 22px;
+    }
+    .advisor-avatar { font-size: 3rem; flex-shrink: 0; }
+    .advisor-title {
+      font-family: var(--font-mono); font-size: 0.7rem;
+      color: var(--neon); letter-spacing: 2px; margin-bottom: 8px;
+    }
+    .advisor-msg { font-size: 0.9rem; line-height: 1.6; color: rgba(255,255,255,0.85); }
+    .btn-listen {
+      margin-left: 10px; padding: 3px 12px; font-size: 0.7rem;
+      border-radius: 20px; border: 1px solid rgba(255,255,255,0.3);
+      background: transparent; color: #fff; cursor: pointer;
+      transition: border-color 0.3s;
+    }
+    .btn-listen:hover { border-color: var(--neon); color: var(--neon); }
+
+    /* ── WEATHER WIDGET ── */
+    .weather-temp { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+    .weather-desc { font-family: var(--font-mono); font-size: 0.7rem; color: var(--sky); letter-spacing: 1px; }
+    .bar-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 20px; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 20px; background: var(--sky); }
+
+    /* ── ALERT FLASH ── */
+    .alert-flash {
+      border: 1px solid var(--danger); border-radius: 12px; padding: 12px 16px;
+      margin-bottom: 16px;
+      animation: flash 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes flash { from { opacity: 1; } to { opacity: 0.5; } }
+    .alert-flash .alert-title {
+      font-family: var(--font-mono); font-size: 0.7rem;
+      color: var(--danger); letter-spacing: 1px; margin-bottom: 4px;
+    }
+    .alert-flash .alert-sub { font-size: 0.78rem; color: rgba(255,255,255,0.55); }
+
+    /* ── INPUT TAGS ── */
+    .input-tags { display: flex; gap: 10px; }
+    .input-tag {
+      flex: 1; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--glass-border); border-radius: 10px;
+      padding: 10px; text-align: center;
+    }
+    .input-tag .tag-label { font-family: var(--font-mono); font-size: 0.6rem; color: rgba(255,255,255,0.4); letter-spacing: 1px; }
+    .input-tag .tag-value { font-weight: 700; font-size: 0.9rem; margin-top: 4px; }
+
+    /* ── PROFIT METER ── */
+    .profit-row { display: flex; justify-content: space-between; margin-top: 20px; }
+    .profit-cell .p-label { font-family: var(--font-mono); font-size: 0.6rem; color: rgba(255,255,255,0.4); letter-spacing: 1px; }
+    .profit-cell .p-value { font-size: 1.4rem; font-weight: 800; margin-top: 4px; }
+    .profit-cell .p-value.positive { color: var(--neon); }
+
+    /* ── FINANCE VIEW ── */
+    .section-title { font-size: 2.2rem; font-weight: 800; margin-bottom: 32px; }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    .data-table thead tr {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: rgba(255,255,255,0.4); letter-spacing: 2px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .data-table thead th { padding: 10px 12px; font-weight: 400; text-align: left; }
+    .data-table tbody tr { border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s; }
+    .data-table tbody tr:hover { background: rgba(255,255,255,0.04); }
+    .data-table tbody td { padding: 14px 12px; font-size: 0.88rem; }
+    .data-table .row-highlight td { color: var(--neon); }
+    .btn-table {
+      padding: 5px 14px; border-radius: 8px; font-size: 0.72rem; font-weight: 700;
+      border: 1px solid var(--neon); background: transparent; color: var(--neon);
+      cursor: pointer; transition: background 0.3s;
+    }
+    .btn-table:hover { background: var(--neon-dim); }
+    .btn-table.dark { border-color: rgba(255,255,255,0.3); color: #fff; }
+    .btn-table.dark:hover { border-color: var(--neon); color: var(--neon); }
+
+    .status-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-radius: 10px;
+      background: rgba(255,255,255,0.04); margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+    .status-badge {
+      font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 1px; padding: 3px 10px; border-radius: 20px;
+    }
+    .status-badge.green { background: rgba(57,255,20,0.15); color: var(--neon); }
+    .status-badge.blue { background: rgba(13,202,240,0.15); color: var(--sky); }
+
+    /* ── VOICE PAYMENT ── */
+    .voice-panel { text-align: center; }
+    .voice-sub { font-size: 0.8rem; color: rgba(255,255,255,0.5); line-height: 1.6; margin-bottom: 20px; }
+    .btn-voice {
+      width: 100%; padding: 16px; border-radius: 14px;
+      background: transparent; border: 1.5px solid var(--sky);
+      color: var(--sky); font-family: var(--font-mono); font-size: 0.8rem;
+      letter-spacing: 2px; cursor: pointer; transition: background 0.3s, box-shadow 0.3s;
+    }
+    .btn-voice:hover { background: rgba(13,202,240,0.1); box-shadow: 0 0 20px rgba(13,202,240,0.2); }
+    .btn-voice.listening { border-color: var(--danger); color: var(--danger); background: rgba(255,49,49,0.1); }
+    .voice-result {
+      margin-top: 16px; padding: 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
+      font-size: 0.82rem; color: rgba(255,255,255,0.6);
+      min-height: 70px; text-align: left;
+    }
+    .voice-result .transcript { font-style: italic; font-size: 0.75rem; margin-bottom: 8px; color: rgba(255,255,255,0.35); }
+    .voice-result .pay-success { color: var(--neon); font-weight: 700; font-family: var(--font-mono); font-size: 0.8rem; }
+    .voice-result .pay-error { color: var(--danger); font-size: 0.78rem; }
+
+    /* ── MARKET VIEW ── */
+    .mandi-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .mandi-row:last-child { border-bottom: none; }
+    .mandi-name { font-size: 0.9rem; color: rgba(255,255,255,0.7); }
+    .mandi-price { font-size: 1.2rem; font-weight: 800; }
+    .mandi-price.best { color: var(--neon); }
+    .mandi-dist { font-family: var(--font-mono); font-size: 0.62rem; color: rgba(255,255,255,0.3); margin-top: 2px; }
+
+    .escrow-card { text-align: center; }
+    .escrow-icon { font-size: 3rem; margin-bottom: 16px; }
+    .escrow-desc { font-size: 0.82rem; color: rgba(255,255,255,0.5); margin-bottom: 24px; line-height: 1.6; }
+    .btn-neon-full {
+      width: 100%; padding: 16px; border-radius: 14px;
+      background: var(--neon-dim); border: 1.5px solid var(--neon);
+      color: var(--neon); font-family: var(--font-mono); font-size: 0.85rem;
+      font-weight: 700; letter-spacing: 3px; cursor: pointer;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .btn-neon-full:hover { background: rgba(57,255,20,0.2); box-shadow: 0 0 30px rgba(57,255,20,0.3); }
+
+    /* ── TICKER ── */
+    .ticker-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 9998;
+      background: rgba(0,0,0,0.95); border-top: 1px solid rgba(57,255,20,0.3);
+      padding: 8px 0;
+    }
+    .ticker-bar marquee {
+      font-family: var(--font-mono); font-size: 0.75rem;
+      color: var(--neon); letter-spacing: 1px;
+    }
+
+    /* ── SECTION DIVIDER ── */
+    .section-divider {
+      border: none; border-top: 1px solid var(--glass-border); margin: 28px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- RGB STRIP -->
+  <div class="rgb-strip"></div>
+
+  <!-- BACKGROUND -->
+  <div class="bg-layer"></div>
+
+  <!-- ── ONBOARDING ── -->
+  <div id="onboarding">
+    <div class="onboarding-card">
+      <div class="brand-title">AGRI<span>SHIELD</span></div>
+
+      <div class="field-group">
+        <label class="field-label" for="uName">PIONEER AUTHENTICATION — NAME</label>
+        <input id="uName" class="field-input" type="text" placeholder="Enter Full Name" autocomplete="off">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="uLoc">GEO-SECTOR — LOCATION</label>
+        <input id="uLoc" class="field-input" type="text" placeholder="District, State" autocomplete="off">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="uCrop">CROP SPECIFICATION</label>
+        <input id="uCrop" class="field-input" type="text" placeholder="e.g. Grapes / Wheat" autocomplete="off">
+      </div>
+
+      <button class="btn-launch" onclick="initOS()">◉ ENGAGE SYSTEM</button>
+    </div>
+  </div>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="top-nav">
+    <div class="logo">AGRI<span>SHIELD</span></div>
+    <div class="nav-meta">
+      <div id="userTag" class="session-id">SESSION: OFFLINE</div>
+      <div class="sync-badge">SATELLITE SYNC: 98%</div>
+    </div>
+  </nav>
+
+  <!-- ── SPATIAL HUB ── -->
+  <main class="spatial-hub">
+    <div class="monolith" onclick="openView('agentView')">
+      <div class="m-icon">🧑‍🌾</div>
+      <h2 class="m-title">AGENT</h2>
+      <p class="m-sub">Intelligence: Health Score, Satellite Advisor & Task Plan.</p>
+    </div>
+
+    <div class="monolith" onclick="openView('financeView')">
+      <div class="m-icon">🏦</div>
+      <h2 class="m-title">FINANCE</h2>
+      <p class="m-sub">Banking: KCC Loans, UPI Payments & DBT Subsidies.</p>
+    </div>
+
+    <div class="monolith" onclick="openView('marketView')">
+      <div class="m-icon">📊</div>
+      <h2 class="m-title">MARKET</h2>
+      <p class="m-sub">Logistics: Live Mandi, e-NAM & Direct Escrow Sales.</p>
+    </div>
+  </main>
+
+  <!-- ── AGENT VIEW ── -->
+  <section id="agentView" class="full-view">
+    <button class="close-btn" onclick="closeView()" aria-label="Close">✕</button>
+    <div class="container-fluid" style="max-width:1100px;">
+
+      <!-- Health + Advisor Row -->
+      <div class="row g-4 mb-4 align-items-center">
+        <div class="col-md-3 col-sm-12">
+          <div class="health-ring">
+            <div class="score">92</div>
+            <div class="score-max">/ 100</div>
+          </div>
+          <div class="health-label">🟢 EXCELLENT HEALTH</div>
+        </div>
+
+        <div class="col-md-9 col-sm-12">
+          <div class="advisor-card">
+            <div class="advisor-avatar">🧑‍🌾</div>
+            <div>
+              <div class="advisor-title">
+                AI ADVISOR
+                <button class="btn-listen">🔊 Listen</button>
+              </div>
+              <p class="advisor-msg">
+                "नमस्ते <span class="userName">User</span>!
+                Your <span class="cropName">Crop</span> is thriving.
+                Satellite shows high soil moisture — skip irrigation today.
+                <strong>Task:</strong> Check for aphids on the North fence."
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Widgets Row -->
+      <div class="row g-4">
+        <!-- Weather -->
+        <div class="col-md-4 col-sm-12">
+          <div class="glass-widget h-100">
+            <div class="widget-title" style="color:var(--sky);">🌦️ WEATHER & WATER</div>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span style="font-size:3rem; line-height:1;">⛅</span>
+              <div class="text-end">
+                <div class="weather-temp">31°C</div>
+                <div class="weather-desc">CLEAR SKIES</div>
+              </div>
+            </div>
+            <hr class="section-divider" style="margin:12px 0;">
+            <div class="widget-title" style="margin-bottom:8px;">WATER NEED: LOW</div>
+            <div class="bar-track"><div class="bar-fill" style="width:20%;"></div></div>
+          </div>
+        </div>
+
+        <!-- Pests & Inputs -->
+        <div class="col-md-4 col-sm-12">
+          <div class="glass-widget h-100">
+            <div class="widget-title" style="color:var(--gold);">🌿 INPUTS & PESTS</div>
+            <div class="alert-flash">
+              <div class="alert-title">⚠️ PEST RISK: LOW</div>
+              <div class="alert-sub">Aphid alert detected in surrounding sectors.</div>
+            </div>
+            <div class="input-tags">
+              <div class="input-tag">
+                <div class="tag-label">UREA</div>
+                <div class="tag-value">8 kg</div>
+              </div>
+              <div class="input-tag">
+                <div class="tag-label">NPK</div>
+                <div class="tag-value">Ready</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profit Meter -->
+        <div class="col-md-4 col-sm-12">
+          <div class="glass-widget h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="widget-title">📈 PROFIT METER</div>
+              <div class="profit-row">
+                <div class="profit-cell">
+                  <div class="p-label">EST. YIELD</div>
+                  <div class="p-value">155 Qtl</div>
+                </div>
+                <div class="profit-cell text-end">
+                  <div class="p-label">NET PROFIT</div>
+                  <div class="p-value positive">₹2.8L</div>
+                </div>
+              </div>
+            </div>
+            <button class="btn-neon-full" style="margin-top:20px;">VIEW GROWTH TIMELINE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FINANCE VIEW ── -->
+  <section id="financeView" class="full-view">
+    <button class="close-btn" onclick="closeView()" aria-label="Close">✕</button>
+    <div class="container-fluid" style="max-width:1100px;">
+      <h1 class="section-title" style="color:var(--gold);">Financial Matrix</h1>
+
+      <div class="row g-4">
+        <!-- Loans + Subsidies + Insurance -->
+        <div class="col-md-8 col-sm-12">
+
+          <!-- KCC Loans -->
+          <div class="glass-widget mb-4">
+            <div class="widget-title" style="color:var(--gold);">💳 DIGITAL KCC & LOANS</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>PROVIDER</th>
+                  <th>RATE</th>
+                  <th>LIMIT</th>
+                  <th>ACTION</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>SBI Agri</td>
+                  <td>4.0%</td>
+                  <td>₹3.0L</td>
+                  <td><button class="btn-table">APPLY</button></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>AgriShield Cap ⭐</td>
+                  <td>3.2%</td>
+                  <td>₹5.0L</td>
+                  <td><button class="btn-table dark">APPLY</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- DBT Subsidies -->
+          <div class="glass-widget mb-4">
+            <div class="widget-title" style="color:var(--sky);">💰 DBT SUBSIDY TRACKING</div>
+            <div class="status-row">
+              <span>PM-KISAN Installment</span>
+              <span class="status-badge green">CREDITED</span>
+            </div>
+            <div class="status-row">
+              <span>Fertilizer Subsidy</span>
+              <span class="status-badge blue">ACTIVE</span>
+            </div>
+          </div>
+
+          <!-- Insurance -->
+          <div class="glass-widget">
+            <div class="widget-title" style="color:var(--neon);">🛡️ INSURANCE SERVICES</div>
+            <div class="status-row">
+              <span>Natural Calamity Insurance</span>
+              <span class="status-badge green">CREDITED</span>
+            </div>
+            <div class="status-row">
+              <span>Life Insurance</span>
+              <span class="status-badge blue">ACTIVE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voice Payments -->
+        <div class="col-md-4 col-sm-12">
+          <div class="glass-widget h-100 voice-panel">
+            <div class="widget-title" style="color:var(--sky);">🔊 VOICE PAYMENTS</div>
+            <p class="voice-sub">
+              Say something like:<br>
+              <strong style="color:#fff;">"Pay 230 rupees to Sachin"</strong><br>
+              to pay seed or fertilizer dealers via Voice-UPI.
+            </p>
+            <button id="recordBtn" class="btn-voice" onclick="startVoice()">🎤 TAP TO SPEAK</button>
+            <div id="voiceResult" class="voice-result">Awaiting voice input…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MARKET VIEW ── -->
+  <section id="marketView" class="full-view">
+    <button class="close-btn" onclick="closeView()" aria-label="Close">✕</button>
+    <div class="container-fluid" style="max-width:1100px;">
+      <h1 class="section-title" style="color:var(--sky);">Market Gateway</h1>
+
+      <div class="row g-4">
+        <!-- Mandi Prices -->
+        <div class="col-md-7 col-sm-12">
+          <div class="glass-widget">
+            <div class="widget-title" style="color:var(--sky);">🧺 LIVE MANDI ARBITRAGE</div>
+            <div class="mandi-row">
+              <div>
+                <div class="mandi-name">Mandi A</div>
+                <div class="mandi-dist">10 km away</div>
+              </div>
+              <div class="mandi-price">₹4,100</div>
+            </div>
+            <div class="mandi-row">
+              <div>
+                <div class="mandi-name">Mandi B</div>
+                <div class="mandi-dist">25 km away · Best Price</div>
+              </div>
+              <div class="mandi-price best">₹4,350</div>
+            </div>
+            <div class="mandi-row">
+              <div>
+                <div class="mandi-name">e-NAM Global</div>
+                <div class="mandi-dist">Online Exchange</div>
+              </div>
+              <div class="mandi-price">₹4,280</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Escrow -->
+        <div class="col-md-5 col-sm-12">
+          <div class="glass-widget escrow-card">
+            <div class="widget-title" style="color:var(--neon);">🤝 DIRECT ESCROW SALE</div>
+            <div class="escrow-icon">🔒</div>
+            <p class="escrow-desc">
+              Secure your price now.<br>
+              Payment is released upon confirmed pickup.
+            </p>
+            <button class="btn-neon-full">SELL DIRECT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TICKER ── -->
+  <div class="ticker-bar">
+    <marquee scrollamount="5">
+      🌾 Mandi Update: Grapes Up ₹150 &nbsp;|&nbsp;
+      Wheat Steady at ₹2,800 &nbsp;|&nbsp;
+      🌦️ Weather Warning: Rain expected in Nashik sector tomorrow &nbsp;|&nbsp;
+      💰 KCC Interest Rates Dropped to 3.2% for Pioneers &nbsp;|&nbsp;
+      📡 Satellite Sync Active — All Sectors Online
+    </marquee>
+  </div>
+
+  <script>
+    /* ── ONBOARDING ── */
+    function initOS() {
+      const name = document.getElementById('uName').value.trim();
+      const loc  = document.getElementById('uLoc').value.trim();
+      const crop = document.getElementById('uCrop').value.trim() || 'Crop';
+      if (!name || !loc) { alert('Pioneer Authentication Failed: Name and Location required.'); return; }
+      document.getElementById('userTag').textContent = `ID: ${name.split(' ')[0].toUpperCase()} | ${loc.toUpperCase()}`;
+      document.querySelectorAll('.userName').forEach(el => el.textContent = name);
+      document.querySelectorAll('.cropName').forEach(el => el.textContent = crop);
+      document.getElementById('onboarding').style.transform = 'translateY(-100%)';
+    }
+
+    /* ── VIEWS ── */
+    function openView(id) {
+      document.getElementById(id).style.display = 'block';
+      document.body.style.overflow = 'hidden';
+    }
+    function closeView() {
+      document.querySelectorAll('.full-view').forEach(v => v.style.display = 'none');
+    }
+
+    /* ── VOICE PAYMENTS ── */
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    function startVoice() {
+      const btn    = document.getElementById('recordBtn');
+      const result = document.getElementById('voiceResult');
+
+      if (!SpeechRecognition) {
+        result.innerHTML = `<span class="pay-error">Browser doesn't support speech recognition. Try Chrome or Edge.</span>`;
+        return;
+      }
+
+      if (!recognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = false;
+
+        recognition.onresult = (e) => {
+          const text = e.results[0][0].transcript.toLowerCase();
+          const match = text.match(/(?:pay|send)\s+(\d+).*?to\s+([a-z]+)/i);
+          if (match) {
+            const amount = match[1];
+            const name   = match[2].charAt(0).toUpperCase() + match[2].slice(1);
+            result.innerHTML = `
+              <div class="transcript">You said: "${text}"</div>
+              <div class="pay-success">✅ PAID TO: ${name}</div>
+              <div class="pay-success">✅ AMOUNT: ₹${amount}</div>
+            `;
+          } else {
+            result.innerHTML = `
+              <div class="transcript">You said: "${text}"</div>
+              <div class="pay-error">Could not parse payment. Say "Pay [amount] rupees to [name]".</div>
+            `;
+          }
+          resetVoiceBtn();
+        };
+
+        recognition.onspeechend = () => { recognition.stop(); resetVoiceBtn(); };
+        recognition.onerror    = (e) => {
+          result.innerHTML = `<span class="pay-error">Mic error: ${e.error}. Allow microphone access.</span>`;
+          resetVoiceBtn();
+        };
+      }
+
+      recognition.start();
+      btn.textContent = '🔴 LISTENING…';
+      btn.classList.add('listening');
+      result.innerHTML = '<span style="color:rgba(255,255,255,0.4)">Listening… speak now.</span>';
+    }
+
+    function resetVoiceBtn() {
+      const btn = document.getElementById('recordBtn');
+      btn.textContent = '🎤 TAP TO SPEAK';
+      btn.classList.remove('listening');
+    }
+    
+  </script>
+</body>
+</html>
